@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> متابعه اختبار اللغة للطلاب الجدد 📊</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Printable Official Header (A4 Landscape Print Only) -->
+  <div class="print-only-header">
+    <h1>جامعة اللوتس بالمنيا</h1>
+    <h2 id="print-header-title">كشف أسماء الطلاب المنتظرين للاختبار اللغة</h2>
+    <div class="print-meta-info">
+      <span><strong>تاريخ الطباعة:</strong> <span id="print-date-container"></span></span>
+      <span><strong>إجمالي عدد الطلاب:</strong> <span id="print-total-count-container" style="font-weight: bold;">0</span> طالب</span>
+    </div>
+  </div>
+
+  <!-- Top Realtime Notification Dropdown Banner -->
+  <div id="top-notification-banner" class="top-notification-banner">
+    <div class="top-banner-content">
+      <div class="top-banner-icon">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <div class="top-banner-text">
+        <h4 id="top-banner-title">وصول اسم طالب جديد 🔔</h4>
+        <p id="top-banner-msg">تم إرسال/اعتماد طالب جديد في السجل</p>
+      </div>
+    </div>
+    <button class="top-banner-close" id="top-banner-close-btn"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- App Header (Standalone Screen for Exam Monitor Only) -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="logo-text">
+          <h1>متابعه اختبار اللغة الانجليزية للطلاب الجدد</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="connection-status" id="firebase-status">
+          <span class="status-dot"></span>
+        </div>
+        <button class="theme-toggle-btn" id="theme-toggle" title="تغيير المظهر">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container for Monitoring Page -->
+  <main class="main-wrapper">
+    <!-- Monitoring Metrics Header -->
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+      <div class="stat-widget" id="card-mon-ready">
+        <div class="stat-info">
+          <span>الطلاب المتاحون بالاختبار</span>
+          <h3 id="stat-mon-ready">0</h3>
+        </div>
+        <div class="stat-icon indigo">
+          <i class="fa-solid fa-user-clock"></i>
+        </div>
+      </div>
+
+      <div class="stat-widget" id="card-mon-completed">
+        <div class="stat-info">
+          <span>طلاب اتموا الاختبار</span>
+          <h3 id="stat-mon-completed">0</h3>
+        </div>
+        <div class="stat-icon success">
+          <i class="fa-solid fa-flag-checkered"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini Colleges Statistics Cards Grid -->
+    <div style="margin-bottom: 1.5rem;">
+      <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-building-columns" style="color: var(--accent-primary);"></i>
+        أعداد الطلاب حسب الكليات أتموا الاختبار
+      </h3>
+      <div class="colleges-mini-grid" id="monitor-colleges-grid">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- Main Monitoring Live Table Card (Students waiting for exam) -->
+    <div class="glass-card" id="card-waiting-table" style="margin-bottom: 2rem;">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i class="fa-solid fa-desktop"></i>
+          كشوف الطلاب بانتظار الاختبار
+        </h2>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" id="btn-export-excel" title="تصدير إكسيل Excel">
+            <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> تصدير إكسيل
+          </button>
+          <!-- PRINT BUTTON 1: WAITING STUDENTS -->
+          <button class="btn btn-primary btn-sm" id="btn-print-waiting" title="طباعة كشف الطلاب بانتظار الاختبار A4 عرضي">
+            <i class="fa-solid fa-print"></i> طباعة كشف الانتظار
+          </button>
+        </div>
+      </div>
+
+      <!-- Search and Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="monitoring-search" class="form-input" placeholder="بحث بالاسم، كود الطالب، أو الرقم القومي (14 رقم)...">
+        </div>
+
+        <select id="monitoring-college-filter" class="form-select" style="width: auto;">
+          <option value="all">كل الكليات</option>
+          <option value="كلية طب الفم والأسنان">كلية طب الفم والأسنان</option>
+          <option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option>
+          <option value="كلية الحاسبات والمعلومات">كلية الحاسبات والمعلومات</option>
+          <option value="كلية التمريض">كلية التمريض</option>
+          <option value="كلية الإدارة والاقتصاد والعلوم السياسية">كلية الإدارة والاقتصاد والعلوم السياسية</option>
+          <option value="كلية الهندسة">كلية الهندسة</option>
+          <option value="كلية تكنولوجيا العلوم الصحية والتطبيقية">كلية تكنولوجيا العلوم الصحية والتطبيقية</option>
+          <option value="كلية الصيدلة">كلية الصيدلة</option>
+        </select>
+      </div>
+
+      <!-- Monitoring Live Table Grid -->
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>كود الطالب</th>
+              <th>الرقم القومي</th>
+              <th>اسم الطالب</th>
+              <th>الكلية</th>
+              <th>وقت الاعتماد</th>
+              <th>الإجراء المباشر</th>
+              <th>تعديل / حذف</th>
+            </tr>
+          </thead>
+          <tbody id="monitoring-table-body">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+        <div id="monitoring-empty-state" class="empty-state">
+          <i class="fa-solid fa-clipboard-question"></i>
+          <p>لا يوجد طلاب بانتظار أداء الاختبار حالياً.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DEDICATED LOG 3: COMPLETED EXAMS LOG CARD -->
+    <div class="glass-card" id="card-completed-table">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i class="fa-solid fa-flag-checkered" style="color: var(--color-success);"></i>
+          سجل الأسماء التي تم إتمام الاختبار
+        </h2>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <span class="badge badge-approved" id="mon-completed-log-count">0 الطلاب المكتملين</span>
+          <!-- PRINT BUTTON 2: COMPLETED EXAMS LOG -->
+          <button class="btn btn-success btn-sm" id="btn-print-completed" title="طباعة سجل المكتملين والناجحين A4 عرضي">
+            <i class="fa-solid fa-print"></i> طباعة سجل المكتملين
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>كود الطالب</th>
+              <th>الرقم القومي</th>
+              <th>اسم الطالب</th>
+              <th>الكلية</th>
+              <th>تاريخ ووقت الإتمام</th>
+              <th>الحالة النهائية</th>
+              <th>تعديل / حذف</th>
+            </tr>
+          </thead>
+          <tbody id="monitoring-completed-table-body">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+        <div id="monitoring-completed-empty-state" class="empty-state">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <p>لم يتم الضغط على "تم" لأي طالب حتى الآن في هذا السجل.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Interactive Student Edit Modal -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="card-title">
+          <i class="fa-solid fa-pen-to-square" style="color: var(--accent-primary);"></i>
+          تعديل بيانات الطالب
+        </h3>
+        <button class="modal-close-btn" id="edit-modal-close-btn">&times;</button>
+      </div>
+      <form id="edit-student-form">
+        <input type="hidden" id="edit-student-id">
+        <div class="form-group">
+          <label class="form-label" for="edit-studentCode">كود الطالب</label>
+          <input type="text" id="edit-studentCode" class="form-input" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-nationalId">الرقم القومي (14 رقم)</label>
+          <input type="text" id="edit-nationalId" class="form-input" maxlength="14" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-studentName">اسم الطالب الكامل</label>
+          <input type="text" id="edit-studentName" class="form-input" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-college">الكلية</label>
+          <select id="edit-college" class="form-select" required>
+            <option value="كلية طب الفم والأسنان">كلية طب الفم والأسنان</option>
+            <option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option>
+            <option value="كلية الحاسبات والمعلومات">كلية الحاسبات والمعلومات</option>
+            <option value="كلية التمريض">كلية التمريض</option>
+            <option value="كلية الإدارة والاقتصاد والعلوم السياسية">كلية الإدارة والاقتصاد والعلوم السياسية</option>
+            <option value="كلية الهندسة">كلية الهندسة</option>
+            <option value="كلية تكنولوجيا العلوم الصحية والتطبيقية">كلية تكنولوجيا العلوم الصحية والتطبيقية</option>
+            <option value="كلية الصيدلة">كلية الصيدلة</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="edit-modal-cancel-btn">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- College Details Modal -->
+  <div id="college-details-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 750px;">
+      <div class="modal-header">
+        <h3 class="card-title" id="college-modal-title">
+          <i class="fa-solid fa-building-columns" style="color: var(--accent-primary);"></i>
+          تفاصيل طلاب الكلية
+        </h3>
+        <button class="modal-close-btn" id="college-modal-close-btn">&times;</button>
+      </div>
+      <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>كود الطالب</th>
+              <th>الرقم القومي</th>
+              <th>اسم الطالب</th>
+              <th>الكلية</th>
+              <th>حالة الطلب</th>
+            </tr>
+          </thead>
+          <tbody id="college-modal-table-body">
+            <!-- Dynamic -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="college-modal-cancel-btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>جميع الحقوق محفوظة جامعة اللوتس بالمنيا - تصميم مهندس بولس سمير © 2026</p>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <!-- Firebase Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="app.js?v=2.0"></script>
+</body>
+</html>

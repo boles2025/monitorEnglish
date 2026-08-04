@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شاشة المختص بشئون الطلاب - نظام اختبارات اللغة 👔</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Realtime Notification Dropdown Banner -->
+  <div id="top-notification-banner" class="top-notification-banner">
+    <div class="top-banner-content">
+      <div class="top-banner-icon">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <div class="top-banner-text">
+        <h4 id="top-banner-title">وصول اسم طالب جديد 🔔</h4>
+        <p id="top-banner-msg">تم إرسال/اعتماد طالب جديد في السجل</p>
+      </div>
+    </div>
+    <button class="top-banner-close" id="top-banner-close-btn"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- App Header (Standalone Screen for Student Affairs Specialist) -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div class="logo-text">
+          <h1>شاشة المختص بشئون الطلاب</h1>
+          <span>تسجيل البيانات وعرض سجل الأسماء المُرْسَلَة</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="connection-status" id="firebase-status">
+          <span class="status-dot"></span>
+        </div>
+        <button class="theme-toggle-btn" id="theme-toggle" title="تغيير المظهر">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container for Student Affairs Specialist Page -->
+  <main class="main-wrapper">
+    <div class="grid-2">
+      
+      <!-- Registration Form Card -->
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fa-solid fa-file-signature"></i>
+            تسجيل جديد لاختبار اللغة
+          </h2>
+        </div>
+
+        <form id="student-form">
+          <!-- Student Code -->
+          <div class="form-group">
+            <label class="form-label" for="studentCode">
+              <i class="fa-solid fa-id-card"></i> كود الطالب
+            </label>
+            <input type="text" id="studentCode" class="form-input" placeholder="مثال: 20241005" required autocomplete="off">
+            <span class="input-hint">أدخل الرقم الجامعي أو كود التعريف</span>
+          </div>
+
+          <!-- National ID Field (الرقم القومي) -->
+          <div class="form-group">
+            <label class="form-label" for="nationalId">
+              <i class="fa-solid fa-address-card"></i> الرقم القومي (14 رقم)
+            </label>
+            <input type="text" id="nationalId" class="form-input" placeholder="مثال: 29901011234567" maxlength="14" required autocomplete="off">
+            <span class="input-hint">أدخل الرقم القومي الكامل المكون من 14 رقم</span>
+          </div>
+
+          <!-- Student Full Name -->
+          <div class="form-group">
+            <label class="form-label" for="studentName">
+              <i class="fa-solid fa-user"></i> اسم الطالب الثلاثي / الرباعي
+            </label>
+            <input type="text" id="studentName" class="form-input" placeholder="مثال: أحمد محمد علي حسن" required autocomplete="off">
+          </div>
+
+          <!-- College Select -->
+          <div class="form-group">
+            <label class="form-label" for="college">
+              <i class="fa-solid fa-building-columns"></i> الكلية
+            </label>
+            <select id="college" class="form-select" required>
+              <option value="" disabled selected>اختر الكلية...</option>
+              <option value="كلية طب الفم والأسنان">كلية طب الفم والأسنان</option>
+              <option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option>
+              <option value="كلية الحاسبات والمعلومات">كلية الحاسبات والمعلومات</option>
+              <option value="كلية التمريض">كلية التمريض</option>
+              <option value="كلية الإدارة والاقتصاد والعلوم السياسية">كلية الإدارة والاقتصاد والعلوم السياسية</option>
+              <option value="كلية الهندسة">كلية الهندسة</option>
+              <option value="كلية تكنولوجيا العلوم الصحية والتطبيقية">كلية تكنولوجيا العلوم الصحية والتطبيقية</option>
+              <option value="كلية الصيدلة">كلية الصيدلة</option>
+            </select>
+          </div>
+
+          <!-- Submit Buttons -->
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-full">
+              <i class="fa-solid fa-paper-plane"></i> إرسال
+            </button>
+            <button type="reset" class="btn btn-secondary">
+              <i class="fa-solid fa-rotate-right"></i> مسح
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DEDICATED LOG 1: USER SUBMITTED DATA -->
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fa-solid fa-list-check" style="color: var(--accent-primary);"></i>
+            سجل البيانات المرسلة
+          </h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <span class="badge badge-approved" id="my-log-count">0 تم إرسالهم</span>
+            <button class="btn btn-secondary btn-sm" id="btn-export-excel" title="تصدير إلى إكسيل Excel">
+              <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> تصدير إكسيل
+            </button>
+          </div>
+        </div>
+        
+        <!-- Search bar for student log -->
+        <div class="search-box" style="margin-bottom: 1rem;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="student-search" class="form-input" placeholder="بحث بالاسم، الكود، أو الرقم القومي...">
+        </div>
+
+        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>كود الطالب</th>
+                <th>الرقم القومي</th>
+                <th>اسم الطالب</th>
+                <th>الكلية</th>
+                <th>تاريخ الإرسال</th>
+                <th>الحالة</th>
+                <th>تعديل / حذف</th>
+              </tr>
+            </thead>
+            <tbody id="student-personal-table-body">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+          <div id="student-empty-state" class="empty-state">
+            <i class="fa-regular fa-folder-open"></i>
+            <p>لم يتم إرسال أي أسماء بعد.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Interactive Student Edit Modal -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="card-title">
+          <i class="fa-solid fa-pen-to-square" style="color: var(--accent-primary);"></i>
+          تعديل بيانات الطالب
+        </h3>
+        <button class="modal-close-btn" id="edit-modal-close-btn">&times;</button>
+      </div>
+      <form id="edit-student-form">
+        <input type="hidden" id="edit-student-id">
+        <div class="form-group">
+          <label class="form-label" for="edit-studentCode">كود الطالب</label>
+          <input type="text" id="edit-studentCode" class="form-input" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-nationalId">الرقم القومي (14 رقم)</label>
+          <input type="text" id="edit-nationalId" class="form-input" maxlength="14" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-studentName">اسم الطالب الكامل</label>
+          <input type="text" id="edit-studentName" class="form-input" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-college">الكلية</label>
+          <select id="edit-college" class="form-select" required>
+            <option value="كلية طب الفم والأسنان">كلية طب الفم والأسنان</option>
+            <option value="كلية العلاج الطبيعي">كلية العلاج الطبيعي</option>
+            <option value="كلية الحاسبات والمعلومات">كلية الحاسبات والمعلومات</option>
+            <option value="كلية التمريض">كلية التمريض</option>
+            <option value="كلية الإدارة والاقتصاد والعلوم السياسية">كلية الإدارة والاقتصاد والعلوم السياسية</option>
+            <option value="كلية الهندسة">كلية الهندسة</option>
+            <option value="كلية تكنولوجيا العلوم الصحية والتطبيقية">كلية تكنولوجيا العلوم الصحية والتطبيقية</option>
+            <option value="كلية الصيدلة">كلية الصيدلة</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="edit-modal-cancel-btn">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>جميع الحقوق محفوظة جامعة اللوتس بالمنيا - تصميم مهندس بولس سمير © 2026</p>
+  </footer>
+
+  <div id="toast-container"></div>
+  
+  <!-- Firebase Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="app.js?v=2.0"></script>
+</body>
+</html>
